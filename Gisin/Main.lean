@@ -13,17 +13,17 @@ public import Gisin.Schmidt
 
 The statements of `Challenge.lean`, proved from the rest of the library.
 
-* `abs_chsh_le_of_isProduct`: a product vector satisfies the CHSH inequality, `|S| ≤ 2`, for all
-  `±1`-valued observables.
+* `abs_chsh_le_of_isProduct`: a unit product vector satisfies the CHSH inequality,
+  `|S| ≤ 2`, for all `±1`-valued observables.
 * `exists_chsh_gt_two_of_not_isProduct`: a unit vector that is not a product violates it.
 * `gisin`: the two together.
 
 For the violation, split off two Schmidt terms, `Ψ = U D Vᵀ + R` with `D = diag(σ₀, σ₁)`
 (`isProduct_or_exists_two_schmidt`). Put `N = σ₀² + σ₁²`, `C = 2σ₀σ₁ > 0`, `r = √(N² + C²)`,
-`c = N / r`, `s = C / r`. Alice measures `Z` and `X` on the span of `u₀, u₁`, Bob measures
-`cZ + sX` and `cZ - sX` on the span of `v₀, v₁`, and both act as the identity on the orthogonal
+`c = N / r`, `t = C / r`. Alice measures `Z` and `X` on the span of `u₀, u₁`, Bob measures
+`cZ + tX` and `cZ - tX` on the span of `v₀, v₁`, and both act as the identity on the orthogonal
 complements. The remainder `R` then contributes `2‖R‖² = 2(1 - N)`, and the two Schmidt terms
-contribute `2(cN + sC) = 2r`, so `S = 2 + 2(r - N) > 2`.
+contribute `2(cN + tC) = 2r`, so `S = 2 + 2(r - N) > 2`.
 -/
 
 @[expose] public section

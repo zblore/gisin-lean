@@ -2,7 +2,7 @@
 version: "v0.4"
 
 project:
-  name: "Gisin's theorem"
+  name: "Gisin's theorem for two finite-dimensional systems"
   description: >-
     A machine-checked proof of Gisin's theorem for two finite-dimensional systems of any
     dimensions: a pure state violates the CHSH inequality, for some choice of +/-1-valued
@@ -13,10 +13,10 @@ project:
     separately: a unit product vector satisfies |CHSH| <= 2 for all such observables. The proof
     of the violation splits off two Schmidt terms of a non-product vector without a full singular
     value decomposition, from two eigenvectors of Psi Psi^H with positive eigenvalues, measures
-    Z and X on Alice's two-dimensional span and cZ +/- sX on Bob's, with c and s chosen from the
-    two Schmidt coefficients, and acts as the identity on the orthogonal complements; the rest of
+    Z and X on Alice's two-dimensional span and cZ +/- tX on Bob's, with c and t chosen from the
+    two Schmidt coefficients sigma0, sigma1, and acts as the identity on the orthogonal complements; the rest of
     the vector then contributes exactly its squared norm times 2, and the total is
-    2 + 2(sqrt(N^2 + C^2) - N) > 2, where N = s0^2 + s1^2 and C = 2 s0 s1 > 0. Controls exercise
+    2 + 2(sqrt(N^2 + C^2) - N) > 2, where N = sigma0^2 + sigma1^2 and C = 2 sigma0 sigma1 > 0. Controls exercise
     a product vector, the Bell state, a weakly entangled two-qubit state and a 3 x 3 state with
     three Schmidt terms.
   authors:
@@ -56,7 +56,7 @@ sources:
     id: "https://doi.org/10.1103/RevModPhys.86.419"
     type: "paper"
     location: "Rev. Mod. Phys. 86 (2014), no. 2, 419-478; arXiv:1303.2849."
-    relationship: "background"
+    relationship: "formalizes"
     note: >-
       Source of the statement as formalized. Section III.A (Nonlocality vs entanglement): for any
       entangled pure state there are local measurements whose correlations violate a Bell
@@ -75,8 +75,8 @@ sources:
     location: "Phys. Lett. A 166 (1992), no. 5-6, 293-297."
     relationship: "background"
     note: >-
-      Extends the result to pure entangled states of any number of systems (Brunner et al.,
-      footnote 9 and Section VI.D.1). Not formalized here. Not consulted directly.
+      Extends pure-state Bell nonlocality to any number of systems, with Bell inequalities for
+      many parties (Brunner et al., footnote 9 and Section VI.D.1). Not formalized here. Not consulted directly.
     author_endorsement: "n/a"
 
 related_formalizations:
@@ -85,10 +85,36 @@ related_formalizations:
     note: >-
       Palomar PALOMAR-2026-09-01-000003. Among other results it proves that every separable
       density matrix has CHSH expectation at most 2 at arbitrary finite local dimensions and
-      Hermitian-involution settings (EntangledBorn.separable_chsh_le_general); for a pure product
-      state that is the upper half of this repository's abs_chsh_le_of_isProduct. It also
-      exhibits the Bell state at the Tsirelson value. It does not state that every non-product
-      pure state violates CHSH.
+      Hermitian-involution settings (EntangledBorn.separable_chsh_le_general). Applied with Alice's
+      observables negated it also gives -S <= 2, so for a unit product vector it implies all of
+      this repository's abs_chsh_le_of_isProduct. It also exhibits the Bell state at the Tsirelson
+      value. It does not state that every non-product pure state violates CHSH; that direction,
+      and the equivalence, are what is new here.
+  - id: "https://isa-afp.org/entries/TsirelsonBound.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL, Archive of Formal Proofs: M. Echenim, M. Mhalla and C. Mori, "The CHSH
+      inequality: Tsirelson's upper-bound and other results" (2023). Proves that separable density
+      matrices cannot violate the CHSH bound, Tsirelson's bound, and that the Bell state attains
+      it. Covers the product bound; does not state Gisin's theorem.
+  - id: "https://isa-afp.org/entries/Projective_Measurements.html"
+    relationship: "independent"
+    note: >-
+      Isabelle/HOL, Archive of Formal Proofs: M. Echenim, "Quantum projective measurements and the
+      CHSH inequality" (2021). Projective measurements, the CHSH inequality and its quantum
+      violation. Does not state Gisin's theorem.
+  - id: "https://github.com/stalex444/pdt-lean/tree/0dae307fb786a3d180bba137a44555a1bf645637"
+    relationship: "independent"
+    note: >-
+      Palomar PALOMAR-2026-08-19-000007. Operator-level CHSH results for Mathlib's IsCHSHTuple: the
+      Landau identity, Tsirelson's bound in norm form, the classical constant under a commuting
+      party. Not about states; does not state Gisin's theorem.
+  - id: "https://github.com/stalex444/tsirelson-contractions/tree/ef7bd3b81c4cda7030329bc1057df7b00e9efb9b"
+    relationship: "independent"
+    note: >-
+      Palomar PALOMAR-2026-10-28-000030. The same operator-level CHSH bounds for self-adjoint
+      contractions, by dilation, with state corollaries bounding the CHSH value. Does not state
+      Gisin's theorem.
   - id: "https://github.com/zblore/csd-lean4/blob/0b6012ce2c572ebc115675a3022fa3a90eb0beb7/CsdLean4/LF6/GisinTheorem.lean"
     relationship: "other"
     note: >-
@@ -132,27 +158,38 @@ fidelity:
     vector psi : m x n -> C (sum of |psi x|^2 equal to 1) in the product basis; global phases
     are irrelevant to both sides. Local measurements are two-outcome projective measurements
     with outcomes +/-1, i.e. observables A with A Hermitian and A A = 1 (A = 2P - 1 for a
-    projection P); Gisin's projectors a enter his correlation as 2a - 1 in the same way. The
-    correlation is <psi, (A (x) B) psi> with Mathlib's Matrix.kronecker on the index type m x n.
-    The CHSH expression is taken as a real number by its real part; for observables each
-    correlation is real (Gisin.im_of_isObservable), so nothing is lost. For the violation
+    projection P). The correlation is <psi, (A (x) B) psi> with Mathlib's Matrix.kronecker on the index type m x n.
+    The CHSH expression is taken as a real number by its real part; for Hermitian A and B each
+    correlation is real, since A (x) B is Hermitian (Gisin.corr_im), so nothing is lost. For the violation
     direction, projective observables are the strongest form of the existence claim; the product
     bound is proved for projective observables only, which is what the equivalence needs.
 
 review:
-  status: "unreviewed"
+  status: "agent-reviewed"
+  reviewers:
+    - "OpenAI gpt-6-astra (AI-model review commissioned by the author, 27 November 2026)"
+    - "Claude Opus 5.5 (AI-model review commissioned by the author, 27 November 2026)"
   notes: >-
     The proof development has no sorry, admit or native_decide; the sorry in Challenge.lean is
     Comparator's placeholder, and audit/Control.lean has one deliberate sorry, placed last, to
     show that the axiom audit catches it. audit/Axioms.lean enforces with #guard_msgs that both
     theorems and the two halves of the argument use only propext, Classical.choice and
-    Quot.sound. audit/Control.lean shows that |00> is a unit product vector satisfying the
-    bound, and that the Bell state, the weakly entangled c|00> + s|11> with
-    c = 9999/10001, s = 200/10001, and (|00> + |11> + |22>)/sqrt 3 all violate it. Lake's
-    comparator was run locally on Windows, unsandboxed (--inadvisably-no-sandbox, with explicit
-    paths to the nanoda and con-ron binaries), on 26 November 2026: the statements match and
-    con-ron (33,569 declarations), nanoda and Lean's kernel accept the proof. An unsandboxed run
-    is not the trusted check; the sandboxed Linux run happens in CI.
+    Quot.sound. audit/Control.lean evaluates the definitions directly, without the theorem: the
+    Bell state with Z, X and (Z +/- X)/sqrt 2 has chsh equal to 2 sqrt 2. It also shows that |00>
+    is a unit product vector satisfying the bound, and that the Bell state, the weakly entangled
+    c|00> + s|11> with c = 9999/10001, s = 200/10001, and (|00> + |11> + |22>)/sqrt 3 all violate
+    it. Lake's comparator was run locally on Windows, unsandboxed (--inadvisably-no-sandbox, with
+    explicit paths to the nanoda and con-ron binaries): the statements match and con-ron, nanoda
+    and Lean's kernel accept the proof. An unsandboxed run is not the trusted check; Palomar's
+    own sandboxed run is authoritative, and CI repeats it as an extra check. Two AI models
+    reviewed commit f4e06bf independently on 27 November 2026; both found the statement faithful
+    to Brunner et al. and the proof sound, and both re-checked it. Their findings were fixed
+    afterwards: a sentence about the notation of Gisin's paper, which the author did not consult,
+    was removed; the prior work on the product bound (werner-window, which implies all of it, and
+    the Isabelle AFP entries) and the other CHSH entries on Palomar are now cited; a direct
+    evaluation of chsh on the Bell state was added; a lemma that correlations are real
+    (corr_im) was added; and wording fixes. Those fixes were not reviewed again. The reviews are
+    not published.
 
 alignment:
   namespace: "Gisin"
@@ -161,7 +198,7 @@ alignment:
       lean: "Gisin.gisin"
       module: "Solution"
       status: "proved"
-    - source: "The CHSH inequality |S| <= 2 for product states (Brunner et al., eq. (4) and Section III.A)"
+    - source: "The CHSH inequality for product states: S <= 2 (Brunner et al., eq. (4)), and so |S| <= 2 by negating one observable"
       lean: "Gisin.abs_chsh_le_of_isProduct"
       module: "Solution"
       status: "proved"

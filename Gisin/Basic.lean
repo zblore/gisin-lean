@@ -10,6 +10,7 @@ public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Analysis.Matrix.Hermitian
 
 /-!
 # Correlations as traces, and the classical bound for product vectors
@@ -53,17 +54,30 @@ lemma trace_conjTranspose_mul_self (ψ : m × n → ℂ) :
   rw [Complex.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq]
   push_cast; rfl
 
-/-- `⟨w, w⟩` is a non-negative real number. -/
+/-- `⟨w, w⟩` is real. -/
 lemma star_dotProduct_self_im (w : m → ℂ) : (star w ⬝ᵥ w).im = 0 := by
   rw [dotProduct, Complex.im_sum]
   exact Finset.sum_eq_zero fun x _ => by simp [Complex.mul_im]; ring
 
+/-- `⟨w, w⟩` has non-negative real part. -/
 lemma star_dotProduct_self_re_nonneg (w : m → ℂ) : 0 ≤ (star w ⬝ᵥ w).re := by
   rw [dotProduct, Complex.re_sum]
   exact Finset.sum_nonneg fun x _ => by
     simp only [Pi.star_apply, Complex.star_def, ← Complex.normSq_eq_conj_mul_self,
       Complex.ofReal_re]
     exact Complex.normSq_nonneg _
+
+/-- For Hermitian `A` and `B`, the correlation `⟨ψ, (A ⊗ B) ψ⟩` is real, since `A ⊗ B` is
+Hermitian. So taking the real part in `chsh` loses nothing. -/
+lemma corr_im {A : Matrix m m ℂ} {B : Matrix n n ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian)
+    (ψ : m × n → ℂ) : (corr ψ A B).im = 0 := by
+  have hK : (kronecker A B).IsHermitian := by
+    have h := conjTranspose_kronecker A B
+    rw [hA.eq, hB.eq] at h
+    exact h
+  have h := hK.im_star_dotProduct_mulVec_self ψ
+  rw [corr]
+  simpa only [RCLike.im_to_complex] using h
 
 section Observable
 

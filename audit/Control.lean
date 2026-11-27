@@ -10,7 +10,13 @@ public import Gisin
 /-!
 # Controls
 
-Both sides of `gisin` take both truth values, and the hypotheses can be met:
+A direct check of the definitions, not using `gisin`:
+
+* `bell_chsh`: for the Bell vector `(|00⟩ + |11⟩)/√2`, Alice measuring `Z` and `X` and Bob
+  measuring `(Z + X)/√2` and `(Z − X)/√2`, `chsh` evaluates to `2√2`, the Tsirelson value.
+
+Instances of the theorems, showing both sides of `gisin` take both truth values and the hypotheses
+can be met:
 
 * `one_isObservable`: the identity is an observable, so the quantifiers range over a non-empty set.
 * `ket00`: the basis vector `|00⟩` is a unit product vector, so it satisfies the CHSH inequality
@@ -93,6 +99,19 @@ theorem bell_violates : ∃ A₀ A₁ B₀ B₁, IsObservable A₀ ∧ IsObserva
   (gisin bell bell_norm).1
     (diagVec_not_isProduct _ (i := 0) (i' := 1) (by decide) (by positivity) (by positivity))
 
+/-- **A direct evaluation of the definitions**, not through `gisin`: the Bell vector with Alice's
+`Z`, `X` and Bob's `(Z + X)/√2`, `(Z − X)/√2` has CHSH value `2√2`. -/
+theorem bell_chsh :
+    chsh bell (rot 1 0) (rot 0 1) (rot (Real.sqrt 2)⁻¹ (Real.sqrt 2)⁻¹)
+      (rot (Real.sqrt 2)⁻¹ (-(Real.sqrt 2)⁻¹)) = 2 * Real.sqrt 2 := by
+  have h2 : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
+  have hne : Real.sqrt 2 ≠ 0 := by positivity
+  simp only [chsh, corr, bell, diagVec, rot, dotProduct, mulVec, kronecker, kroneckerMap_apply,
+    Fintype.sum_prod_type, Fin.sum_univ_two, Pi.star_apply]
+  simp
+  field_simp
+  nlinarith [h2]
+
 /-! ### A weakly entangled two-qubit vector -/
 
 /-- `c|00⟩ + s|11⟩` with `c = 9999/10001`, `s = 200/10001`. -/
@@ -134,6 +153,12 @@ info: 'Gisin.Control.bell_violates' depends on axioms: [propext, Classical.choic
 -/
 #guard_msgs (whitespace := lax) in
 #print axioms Gisin.Control.bell_violates
+
+/--
+info: 'Gisin.Control.bell_chsh' depends on axioms: [propext, Classical.choice, Quot.sound]
+-/
+#guard_msgs (whitespace := lax) in
+#print axioms Gisin.Control.bell_chsh
 
 /--
 info: 'Gisin.Control.weak_violates' depends on axioms: [propext, Classical.choice, Quot.sound]
